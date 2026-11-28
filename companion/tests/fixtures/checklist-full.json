@@ -1,0 +1,308 @@
+{
+  "schema": "mosaico-inspect/checklist/1",
+  "id": "generic-shop-en",
+  "version": "1.0.0",
+  "title": "Shop licences, hygiene and signboards",
+  "language": "en-US",
+  "intro_say": "Hi, I'm your inspection guide. We'll check licences, hygiene and signboards together. Press the button on the side whenever you see something worth noting, and I'll take a photo.",
+  "sections": [
+    {
+      "id": "lic",
+      "title": "Licences"
+    },
+    {
+      "id": "hyg",
+      "title": "Hygiene"
+    },
+    {
+      "id": "sign",
+      "title": "Signboards"
+    }
+  ],
+  "items": [
+    {
+      "id": "lic-01",
+      "section": "lic",
+      "title": "Business licence",
+      "film": "Film the licence on the wall from about one metre, then close up on the licence number and expiry date.",
+      "say": "Read out the licence number, the business name and the expiry date.",
+      "pass": [
+        "Licence is displayed where customers can see it",
+        "Business name matches the shop sign",
+        "Not expired"
+      ],
+      "fail_examples": [
+        "No licence displayed",
+        "Expired licence",
+        "Different business name"
+      ],
+      "photo": "required",
+      "max_seconds": 90,
+      "agent_tip": "If the inspector cannot find it, suggest checking near the counter or entrance.",
+      "screen": "Point at the licence, then press\nthe AI button and describe it.",
+      "screen_say": "Read the licence number, name\nand expiry date out loud."
+    },
+    {
+      "id": "lic-02",
+      "section": "lic",
+      "title": "Food or trade permit",
+      "film": "Close up on any food-handling or trade permit.",
+      "say": "Say which permit it is and its expiry date, or say 'not applicable'.",
+      "pass": [
+        "Valid permit present when food or regulated goods are sold",
+        "Covers the activities you can see"
+      ],
+      "fail_examples": [
+        "Selling food without a food permit",
+        "Permit expired"
+      ],
+      "photo": "recommended",
+      "max_seconds": 60,
+      "agent_tip": "Shops that do not sell food or regulated goods can skip this.",
+      "screen": "Point at any food or trade permit,\nthen press the AI button.",
+      "screen_say": "Say the permit type and its\nexpiry date, or 'not applicable'."
+    },
+    {
+      "id": "lic-03",
+      "section": "lic",
+      "title": "Staff certificates",
+      "film": "Film each staff certificate or the certificate folder.",
+      "say": "Say how many staff are on duty and how many valid certificates you saw.",
+      "pass": [
+        "One valid certificate per food-handling staff member"
+      ],
+      "fail_examples": [
+        "Missing certificates",
+        "Expired certificates"
+      ],
+      "photo": "recommended",
+      "max_seconds": 90,
+      "agent_tip": "Ask the shop owner politely to show the certificates.",
+      "screen": "Point at the staff certificates,\nthen press the AI button.",
+      "screen_say": "Say how many staff are on duty\nand how many certificates."
+    },
+    {
+      "id": "lic-04",
+      "section": "lic",
+      "title": "Fire extinguisher",
+      "film": "Film the extinguisher, then close up on its service tag.",
+      "say": "Read the last service date from the tag.",
+      "pass": [
+        "Easy to reach, not blocked",
+        "Serviced within the last 12 months"
+      ],
+      "fail_examples": [
+        "Blocked extinguisher",
+        "Service overdue",
+        "No extinguisher"
+      ],
+      "photo": "required",
+      "max_seconds": 60,
+      "agent_tip": "Extinguishers are usually near exits or the kitchen.",
+      "screen": "Point at the extinguisher tag,\nthen press the AI button.",
+      "screen_say": "Read the last service date\nfrom the tag."
+    },
+    {
+      "id": "hyg-01",
+      "section": "hyg",
+      "title": "Handwash station",
+      "film": "Film the sink, soap and paper towels, and run the tap briefly.",
+      "say": "Say whether there is soap, towels and running water, and whether it is hot.",
+      "pass": [
+        "Soap, towels and running water present",
+        "Sink not blocked or used for storage"
+      ],
+      "fail_examples": [
+        "No soap",
+        "Sink used for storing items"
+      ],
+      "photo": "recommended",
+      "max_seconds": 60,
+      "agent_tip": "Food shops should have a sink near the preparation area.",
+      "screen": "Point at the handwash sink,\nthen press the AI button.",
+      "screen_say": "Say if there is soap, towels\nand running hot water."
+    },
+    {
+      "id": "hyg-02",
+      "section": "hyg",
+      "title": "Fridge temperatures",
+      "film": "Film the thermometer or display of each fridge and freezer.",
+      "say": "Read out each temperature.",
+      "pass": [
+        "Fridges at 5 degrees Celsius or below",
+        "Freezers at minus 18 degrees Celsius or below"
+      ],
+      "fail_examples": [
+        "Fridge above 5 degrees",
+        "No thermometer"
+      ],
+      "photo": "required",
+      "max_seconds": 120,
+      "agent_tip": "Press the button for each reading so it gets a photo.",
+      "screen": "Point at a fridge thermometer,\nthen press the AI button.",
+      "screen_say": "Read out each temperature."
+    },
+    {
+      "id": "hyg-03",
+      "section": "hyg",
+      "title": "Storage and labels",
+      "film": "Film the shelves inside the fridges and the dry store, including date labels.",
+      "say": "Mention any unlabelled or expired items, and whether raw food is stored below cooked food.",
+      "pass": [
+        "Raw food stored below ready-to-eat food",
+        "Items are dated",
+        "Nothing expired"
+      ],
+      "fail_examples": [
+        "Raw meat above salads",
+        "Expired stock on shelf"
+      ],
+      "photo": "recommended",
+      "max_seconds": 120,
+      "agent_tip": "Look at the bottom shelves and the back of the fridge.",
+      "screen": "Point at the shelves and labels,\nthen press the AI button.",
+      "screen_say": "Say what's unlabelled or out of\ndate, and where raw food is."
+    },
+    {
+      "id": "hyg-04",
+      "section": "hyg",
+      "title": "Clean surfaces",
+      "film": "Film the preparation surfaces, slicers or equipment, and the floor along the walls.",
+      "say": "Describe anything dirty, greasy or damaged.",
+      "pass": [
+        "Surfaces and equipment visibly clean",
+        "Floor edges clean"
+      ],
+      "fail_examples": [
+        "Grease build-up",
+        "Food residue on equipment"
+      ],
+      "photo": "recommended",
+      "max_seconds": 90,
+      "agent_tip": "Corners and under equipment often show the real state.",
+      "screen": "Point at the prep surfaces,\nthen press the AI button.",
+      "screen_say": "Describe anything dirty,\ngreasy or damaged."
+    },
+    {
+      "id": "hyg-05",
+      "section": "hyg",
+      "title": "Pests",
+      "film": "Film corners, traps and the pest-control service record.",
+      "say": "Say if you see droppings or insects, and the date of the last pest-control service.",
+      "pass": [
+        "No signs of pests",
+        "Pest control serviced within the last 3 months"
+      ],
+      "fail_examples": [
+        "Droppings",
+        "Live insects",
+        "No service record"
+      ],
+      "photo": "required",
+      "max_seconds": 90,
+      "agent_tip": "Press the button immediately if you see any sign of pests.",
+      "screen": "Point at corners or pest traps,\nthen press the AI button.",
+      "screen_say": "Say if you see any pest signs\nand the last service date."
+    },
+    {
+      "id": "hyg-06",
+      "section": "hyg",
+      "title": "Waste bins",
+      "film": "Film the bins inside and the bin area outside.",
+      "say": "Say whether the lids close and whether any bin is overflowing.",
+      "pass": [
+        "Bins have lids that close",
+        "Not overflowing"
+      ],
+      "fail_examples": [
+        "Open bins",
+        "Overflowing waste"
+      ],
+      "photo": "optional",
+      "max_seconds": 60,
+      "agent_tip": "",
+      "screen": "Point at the waste bins,\nthen press the AI button.",
+      "screen_say": "Say if the lids close and\nif anything is overflowing."
+    },
+    {
+      "id": "hyg-07",
+      "section": "hyg",
+      "title": "Staff hygiene",
+      "film": "Film staff from a distance; faces are not needed.",
+      "say": "Describe their clothing and whether hair is covered.",
+      "pass": [
+        "Clean clothing",
+        "Hair covered when handling food"
+      ],
+      "fail_examples": [
+        "Dirty aprons",
+        "No hair covering in the kitchen"
+      ],
+      "photo": "optional",
+      "max_seconds": 60,
+      "agent_tip": "Remind the inspector not to film customers' faces.",
+      "screen": "Point at staff from a distance,\nthen press the AI button.",
+      "screen_say": "Describe their clothing and\nwhether hair is covered."
+    },
+    {
+      "id": "sign-01",
+      "section": "sign",
+      "title": "Shop signboard",
+      "film": "Step outside and film the whole signboard from the street.",
+      "say": "Read the name on the sign and describe its condition.",
+      "pass": [
+        "Legible",
+        "Securely mounted, no damage",
+        "Name matches the licence"
+      ],
+      "fail_examples": [
+        "Loose or broken sign",
+        "Name differs from licence"
+      ],
+      "photo": "required",
+      "max_seconds": 60,
+      "agent_tip": "",
+      "screen": "Step outside, point at the sign,\nthen press the AI button.",
+      "screen_say": "Read the name on the sign and\ndescribe its condition."
+    },
+    {
+      "id": "sign-02",
+      "section": "sign",
+      "title": "Mandatory notices",
+      "film": "Film the price list, opening hours and no-smoking sign.",
+      "say": "List which notices you can see.",
+      "pass": [
+        "Prices, opening hours and no-smoking sign present and legible"
+      ],
+      "fail_examples": [
+        "No price list",
+        "Missing no-smoking sign"
+      ],
+      "photo": "recommended",
+      "max_seconds": 60,
+      "agent_tip": "",
+      "screen": "Point at the notices on display,\nthen press the AI button.",
+      "screen_say": "List the notices you can see."
+    },
+    {
+      "id": "sign-03",
+      "section": "sign",
+      "title": "Emergency exits",
+      "film": "Film the exit sign and walk the route to the exit.",
+      "say": "Say whether the sign is lit and whether the route is clear.",
+      "pass": [
+        "Exit sign lit",
+        "Route not blocked"
+      ],
+      "fail_examples": [
+        "Exit blocked by stock",
+        "Sign not lit"
+      ],
+      "photo": "required",
+      "max_seconds": 60,
+      "agent_tip": "This is the last item; afterwards press finish on the screen or say you are done.",
+      "screen": "Point at the exit sign,\nthen press the AI button.",
+      "screen_say": "Say if the sign is lit and\nthe route is clear."
+    }
+  ]
+}

@@ -9,7 +9,7 @@ from inspect_companion.config import Settings
 
 APP_ID = "970ca35de60c44645bbae8a215061b33"
 CERT = "5cfd2fd1755d40ecb72977518be15d3b"
-CHECKLIST = Path(__file__).resolve().parents[2] / "checklists" / "generic-shop-en.json"
+CHECKLIST = Path(__file__).resolve().parent / "fixtures" / "checklist-full.json"
 
 
 class FakeAgora:
