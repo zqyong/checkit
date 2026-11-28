@@ -120,6 +120,9 @@ def test_recording_markers_split_observation_and_redo(tmp_path):
     view = load_session(tmp_path, "rec123")
     lic = view.checks[0]
     assert view.aligned and lic.photo == "M02_lic-01.jpg" and lic.redos == 1 and lic.recording_ms == 8000
+    from inspect_companion.store import format_clock
+    assert format_clock(lic.photo_ms, "UTC") == "00:00:12"            # start of the kept recording
+    assert format_clock(lic.photo_ms, "Asia/Kuala_Lumpur") == "08:00:12"
     phases = {u.text: u.phase for u in lic.utterances}
     assert phases["Oops wrong one"] == "redone"
     assert phases["Licence number abc123, expires 2027"] == "observation"

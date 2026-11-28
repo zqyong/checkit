@@ -8,7 +8,7 @@ from typing import Any
 
 from PIL import Image
 
-from ..store import SessionView
+from ..store import SessionView, format_offset
 
 
 @dataclass
@@ -56,8 +56,9 @@ def build_inputs(view: SessionView, max_photo_px: int = 1024) -> ReportInputs:
             ref = f"M{len(out.photos) + 1:02d}"
             out.refs[ref] = {"kind": "photo", "item_id": item["id"], "file": c.photo}
             out.photos.append((ref, item["id"], _photo_base64(view.folder / "photos" / c.photo, max_photo_px)))
-            lines.append(f"Photo {ref} was taken as the inspector started recording, camera pointed at the "
-                         "subject (attached above).")
+            when = format_offset(c.photo_ms, view.started_ms)
+            lines.append(f"Photo {ref} was taken {when} into the inspection, as the inspector started recording "
+                         "with the camera pointed at the subject (attached above).")
         spoken = [u for u in c.utterances if u.phase != "redone"] if view.aligned else []
         for phase, heading in (("observation", "Inspector's recorded observation (most important evidence):"),
                                ("conversation", "Other conversation with the guide during this check:")):

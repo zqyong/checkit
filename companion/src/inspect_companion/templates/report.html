@@ -25,6 +25,7 @@ table.meta { border-collapse:collapse; margin-top:8px; font-size:13px; } table.m
         display:grid; grid-template-columns:1fr 170px; gap:16px; }
 .item h3 { margin:0 0 4px; font-size:16px; } .item .crit { font-size:12px; color:var(--muted); margin:6px 0; }
 .item img { width:170px; border-radius:8px; display:block; }
+.ts { font-size:12px; color:var(--muted); margin-top:4px; text-align:center; }
 .ev { font-size:13px; margin:6px 0 0; padding-left:0; list-style:none; }
 .ev li { margin:3px 0; } .ev code { background:#F1F1EC; border-radius:4px; padding:0 5px; font-size:12px; }
 .quote { color:var(--muted); font-style:italic; }
@@ -43,7 +44,7 @@ footer { margin-top:28px; font-size:12px; color:var(--muted); }
     <h1>Shop inspection report</h1>
     <div class="muted">{{ v.checklist_title }}</div>
     <table class="meta">
-      <tr><td class="muted">Date</td><td>{{ (s.created or "")[:16].replace("T", " ") }} UTC</td></tr>
+      <tr><td class="muted">Date</td><td>{{ (s.created or "")[:10] }}, started {{ v.started_ms|clock }} ({{ zone }})</td></tr>
       <tr><td class="muted">Session</td><td>{{ s.session_id }}</td></tr>
       <tr><td class="muted">Device</td><td>{{ s.device_name }}</td></tr>
       <tr><td class="muted">Duration</td><td>{% if v.duration_s is not none %}{{ v.duration_s // 60 }}m {{ "%02d"|format(v.duration_s % 60) }}s{% else %}–{% endif %}</td></tr>
@@ -72,7 +73,9 @@ footer { margin-top:28px; font-size:12px; color:var(--muted); }
     </ul>{% endif %}
     {% if f.follow_up %}<div class="follow"><b>Follow-up:</b> {{ f.follow_up }}</div>{% endif %}
   </div>
-  <div>{% if c.photo %}<a href="../photos/{{ c.photo }}"><img src="../photos/{{ c.photo }}" alt="Photo for {{ c.item.title }}"></a>{% else %}<span class="muted">No photo</span>{% endif %}</div>
+  <div>{% if c.photo %}<a href="../photos/{{ c.photo }}"><img src="../photos/{{ c.photo }}" alt="Photo for {{ c.item.title }}"></a>
+    <div class="ts">Photo taken {{ c.photo_ms|clock }}<br>{{ c.photo_ms|offset(v.started_ms) }} into the inspection</div>
+    {% else %}<span class="muted">No photo</span>{% endif %}</div>
 </div>
 {% endfor %}
 

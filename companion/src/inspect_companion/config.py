@@ -25,6 +25,15 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-opus-5-5"
     # Claude effort for reports: more thinking = slower, more tokens, usually more careful.
     report_effort: Literal["low", "medium", "high", "xhigh", "max"] = "high"
+    # IANA zone for times shown in reports and the console (the server runs on UTC).
+    report_timezone: str = "UTC"
+
+    @field_validator("report_timezone")
+    @classmethod
+    def _valid_zone(cls, value: str) -> str:
+        from zoneinfo import ZoneInfo
+        ZoneInfo(value)   # raises for unknown zones
+        return value
     report_max_photo_px: int = 1024        # long side of photos sent to the model
 
     # Session tuning

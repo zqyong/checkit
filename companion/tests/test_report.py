@@ -97,6 +97,7 @@ async def test_generate_report_retries_once_then_renders(settings, convo, fake_a
     assert "appears 0 times" in fake.requests[1]["messages"][0]["content"][-1]["text"]
     html = path.read_text()
     assert "Business licence" in html and "../photos/M01_lic-01.jpg" in html and "Needs follow-up" in html
+    assert "Photo taken " in html and "into the inspection" in html
     saved = json.loads((path.parent / "report.json").read_text())
     assert saved["meta"]["validation_problems"] == []
 

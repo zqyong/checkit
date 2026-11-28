@@ -68,7 +68,9 @@ def _date(iso: str | None) -> str:
 def create_router(settings: Settings, report_client=None) -> APIRouter:
     env = Environment(loader=FileSystemLoader(Path(__file__).parent / "templates"),
                       autoescape=select_autoescape(["html"]))
-    env.filters.update(clock=_clock, offset=_offset, duration=_duration, date=_date)
+    from .store import format_clock
+    env.filters.update(clock=lambda ms: format_clock(ms, settings.report_timezone), offset=_offset,
+                       duration=_duration, date=_date)
     _tasks: set[asyncio.Task] = set()
     router = APIRouter(prefix="/console", dependencies=[Depends(_local_only)], include_in_schema=False)
 

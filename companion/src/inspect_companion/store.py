@@ -22,6 +22,7 @@ class CheckRecord:
     item: dict[str, Any]
     done_ms: int | None = None
     photo: str | None = None          # file name under photos/ (latest recording not redone)
+    photo_ms: int | None = None       # Unix ms the photo was taken (start press, as received)
     recording_ms: int | None = None   # length of that recording, from the board
     redos: int = 0
     utterances: list[Utterance] = field(default_factory=list)
@@ -180,6 +181,8 @@ def load_session(data_dir: Path, session_id: str) -> SessionView | None:
     checks = [CheckRecord(i, item) for i, item in enumerate(checklist.get("items", []))]
     by_id = {c.item["id"]: c for c in checks}
     photos = {e.get("marker_id"): Path(e["file"]).name for e in events if e.get("kind") == "photo" and e.get("file")}
+    photo_received = {e.get("marker_id"): _iso_ms(e.get("t_server")) for e in events if e.get("kind") == "photo"}
+    started_at: dict[int, int | None] = {}  # segment id -> start press time (= photo time)
     active: dict[str, int | None] = {}      # item_id -> segment id of its latest live recording
     for e in events:
         c = by_id.get(e.get("item_id"))
@@ -188,18 +191,23 @@ def load_session(data_dir: Path, session_id: str) -> SessionView | None:
         kind, seg = e.get("type"), e.get("segment_id", e.get("marker_id"))
         if kind == "start":
             active[c.item["id"]] = seg
+            started_at[seg] = _iso_ms(e.get("t_server"))
             c.done_ms = None
         elif kind in ("stop", "done"):
             c.done_ms = _iso_ms(e.get("t_server"))
             c.recording_ms = e.get("duration_ms")
             if kind == "done":                   # legacy single-press flow: photo taken at "done"
                 active[c.item["id"]] = seg
+                started_at[seg] = _iso_ms(e.get("t_server"))
         elif kind == "redo":
             active[c.item["id"]] = None
             c.done_ms, c.recording_ms = None, None
             c.redos += 1
     for c in checks:
-        c.photo = photos.get(active.get(c.item["id"]))
+        seg = active.get(c.item["id"])
+        c.photo = photos.get(seg)
+        if c.photo:
+            c.photo_ms = started_at.get(seg) or photo_received.get(seg)
 
     transcript, aligned = _align(history, turns)
     started = _iso_ms(session.get("created"))
@@ -220,3 +228,19 @@ def load_session(data_dir: Path, session_id: str) -> SessionView | None:
     files = sorted(str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file())
     return SessionView(session, folder, started, _iso_ms(session.get("finished")), checks, transcript, aligned,
                        turns, files, checklist.get("title", ""))
+
+
+def format_clock(ms: int | None, zone: str = "UTC") -> str:
+    """Local wall-clock time HH:MM:SS for a Unix-ms timestamp."""
+    if not ms:
+        return "–"
+    from zoneinfo import ZoneInfo
+    return datetime.fromtimestamp(ms / 1000, ZoneInfo(zone)).strftime("%H:%M:%S")
+
+
+def format_offset(ms: int | None, start_ms: int | None) -> str:
+    """MM:SS since the inspection started."""
+    if not ms or not start_ms:
+        return "–"
+    s = max(0, (ms - start_ms) // 1000)
+    return f"{s // 60:02d}:{s % 60:02d}"

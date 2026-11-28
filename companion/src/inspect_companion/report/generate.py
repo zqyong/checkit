@@ -136,7 +136,7 @@ async def generate_report(settings: Settings, session_id: str,
         meta = {"model": settings.anthropic_model, "effort": settings.report_effort, "generated": datetime.now(UTC).isoformat(),
                 "validation_problems": problems, "refs": inputs.refs}
         (rdir / "report.json").write_text(json.dumps({"report": report, "meta": meta}, indent=2, ensure_ascii=False))
-        html = render_html(view, report, meta)
+        html = render_html(view, report, meta, settings.report_timezone)
         path = rdir / "report.html"
         path.write_text(html, encoding="utf-8")
         write_status(folder, "done", "with warnings" if problems else "")
@@ -164,9 +164,12 @@ async def generate_report(settings: Settings, session_id: str,
         raise ReportError(f"unexpected error: {exc}") from exc
 
 
-def render_html(view, report: dict[str, Any], meta: dict[str, Any]) -> str:
+def render_html(view, report: dict[str, Any], meta: dict[str, Any], zone: str = "UTC") -> str:
+    from ..store import format_clock, format_offset
     env = Environment(loader=FileSystemLoader(Path(__file__).resolve().parents[1] / "templates"),
                       autoescape=select_autoescape(["html"]))
+    env.filters.update(clock=lambda ms: format_clock(ms, zone), offset=format_offset)
+    env.globals["zone"] = zone
     by_id = {i["item_id"]: i for i in report.get("items", [])}
     rows = []
     for c in view.checks:

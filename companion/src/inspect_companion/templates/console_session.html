@@ -38,7 +38,7 @@
   <div>
     <h3>{{ c.index + 1 }}. {{ c.item.title }}</h3>
     <div class="meta">{{ c.item.id }} ·
-      {% if c.done_ms %}finished at {{ c.done_ms|offset(v.started_ms) }} ({{ c.done_ms|clock }}){% if c.recording_ms %} · recorded {{ c.recording_ms // 1000 }} s{% endif %}{% else %}no finished recording{% endif %}{% if c.redos %} · redone {{ c.redos }}×{% endif %}</div>
+      {% if c.done_ms %}finished at {{ c.done_ms|offset(v.started_ms) }} ({{ c.done_ms|clock }}){% if c.recording_ms %} · recorded {{ c.recording_ms // 1000 }} s{% endif %}{% else %}no finished recording{% endif %}{% if c.redos %} · redone {{ c.redos }}×{% endif %}{% if c.photo_ms %} · photo {{ c.photo_ms|clock }}{% endif %}</div>
     {% for u in c.utterances %}
       <div class="line {{ u.role }} {{ u.phase }}"><span class="who">{{ "Inspector" if u.role == "user" else "Guide" }}{% if u.phase == "observation" %} · recorded{% elif u.phase == "redone" %} · redone{% endif %}</span>{{ u.text }}</div>
     {% else %}{% if v.aligned %}<div class="muted" style="font-size:14px">Nothing said during this check.</div>{% endif %}{% endfor %}
