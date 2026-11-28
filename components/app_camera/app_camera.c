@@ -28,6 +28,7 @@ enum {
     MIN_FRAME_SIDE = 480,           /* Smallest usable sensor dimension. */
     PREVIEW_EVERY_N_FRAMES = 2,     /* 25 fps sensor -> ~12 fps preview. */
     PREVIEW_BUFFERS = 2,
+    PREVIEW_MIRROR = 1,             /* Mirror the on-screen preview left-right (user preference). */
     BUFFER_ALIGN = 128,
     STILL_MAX_PIXELS = 1280 * 720,  /* Largest sensor mode (SC101IOT 1280x720; OV3640 1024x768). */
     FRAME_TIMEOUT_MS = 3000,        /* SC101IOT can need >1 s for the first frame after power-up. */
@@ -106,7 +107,7 @@ static esp_err_t init_engines(void)
 
 /* PPA: crop/scale/rotate a UYVY camera frame into an RGB565 buffer (blocking). */
 static esp_err_t ppa_convert(const mosaico_camera_frame_t *frame, uint32_t crop_w, uint32_t crop_h,
-                             void *out, size_t out_size, uint32_t out_w, uint32_t out_h)
+                             void *out, size_t out_size, uint32_t out_w, uint32_t out_h, bool mirror_x)
 {
     const uint32_t stride = frame->bytes_per_line ? frame->bytes_per_line : frame->width * 2U;
     ESP_RETURN_ON_ERROR(esp_cache_msync(out, out_size, ESP_CACHE_MSYNC_FLAG_DIR_C2M), TAG, "out clean");
@@ -134,6 +135,7 @@ static esp_err_t ppa_convert(const mosaico_camera_frame_t *frame, uint32_t crop_
         .rotation_angle = PPA_SRM_ROTATION_ANGLE_270,
         .scale_x = (float)out_h / (float)crop_w,
         .scale_y = (float)out_w / (float)crop_h,
+        .mirror_x = mirror_x,       /* Applied to the output block (after rotation). */
         .mirror_y = true,
         .mode = PPA_TRANS_MODE_BLOCKING,
     };
@@ -154,7 +156,7 @@ static void produce_preview(const mosaico_camera_frame_t *frame)
     }
     const uint32_t crop = even(frame->width < frame->height ? frame->width : frame->height);
     if (ppa_convert(frame, crop, crop, buf->pixels, buf->size, APP_CAMERA_PREVIEW_SIZE,
-                    APP_CAMERA_PREVIEW_SIZE) != ESP_OK) {
+                    APP_CAMERA_PREVIEW_SIZE, PREVIEW_MIRROR) != ESP_OK) {
         return;
     }
     atomic_store(&buf->busy, true);
@@ -178,7 +180,9 @@ static void produce_still(const mosaico_camera_frame_t *frame, int64_t t_us)
     const uint32_t out_h = frame->width;
     esp_err_t err = (size_t)out_w * out_h <= STILL_MAX_PIXELS ? ESP_OK : ESP_ERR_INVALID_SIZE;
     if (err == ESP_OK) {
-        err = ppa_convert(frame, frame->width, frame->height, s_cam.still_rgb, s_cam.still_rgb_size, out_w, out_h);
+        /* Stills are never mirrored: text on licences and tags must stay readable. */
+        err = ppa_convert(frame, frame->width, frame->height, s_cam.still_rgb, s_cam.still_rgb_size, out_w, out_h,
+                          false);
     }
     if (err == ESP_OK) {
         const jpeg_encode_cfg_t cfg = {

@@ -10,7 +10,8 @@ full-resolution stills for "check done" photos.
   before the camera is reopened. The app runs without the module (`app_camera_ready()`).
 - Preview: every 2nd frame, PPA crops the centre square (shorter side), scales to 480×480
   RGB565 and rotates 270° + mirror (camera mount orientation, as in the BSP
-  `camera_lcd_preview` example). Two DMA-capable PSRAM buffers; a frame is
+  `camera_lcd_preview` example), then mirrors left-right for display
+  (`PREVIEW_MIRROR`). Stills are not mirrored so text stays readable. Two DMA-capable PSRAM buffers; a frame is
   dropped when the renderer still holds both. The sink must return quickly.
 - Still: the next frame after `app_camera_request_still()` is rotated by PPA to
   portrait RGB565 (720×1280 or 768×1024) and encoded by the hardware JPEG engine (q85, ≈100–200 KB).
