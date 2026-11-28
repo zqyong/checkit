@@ -1,0 +1,18 @@
+menu "Inspector companion (developer fallback)"
+
+    config APP_CONFIG_DEV_COMPANION_URL
+        string "Developer companion URL"
+        default ""
+        help
+            Used only when the Vibe Mode shared key `insp_url` is missing.
+            Leave empty for release/Ideas builds. Set it in the git-ignored
+            sdkconfig.local.defaults, e.g. http://192.168.1.20:8787
+
+    config APP_CONFIG_DEV_COMPANION_TOKEN
+        string "Developer companion device token"
+        default ""
+        help
+            Used only with APP_CONFIG_DEV_COMPANION_URL. Issue one with
+            `inspect-companion devices add`. Leave empty for releases.
+
+endmenu
