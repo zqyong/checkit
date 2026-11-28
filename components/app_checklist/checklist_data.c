@@ -5,9 +5,9 @@
 const char *const g_checklist_id = "demo-shop-en";
 const char *const g_checklist_version = "1.1.0";
 const app_checklist_item_t g_checklist_items[] = {
-    {"hyg-01", "Hygiene", "Handwash station", "Point at the handwash sink,\nthen press the AI button.", "Say if there is soap, towels\nand running hot water."},
-    {"lic-04", "Safety", "Fire extinguisher", "Point at the extinguisher tag,\nthen press the AI button.", "Read the last service date\nfrom the tag."},
-    {"hyg-06", "Hygiene", "Waste bins", "Point at the waste bins,\nthen press the AI button.", "Say if the lids close and\nif anything is overflowing."},
-    {"hyg-05", "Hygiene", "Pests", "Point at corners or pest traps,\nthen press the AI button.", "Say if you see any pest signs\nand the last service date."},
+    {"hyg-01", "Hygiene", "Handwash station", "Point at the handwash sink,\nthen press AI or the right key.", "Say if there is soap, towels\nand running hot water."},
+    {"lic-04", "Safety", "Fire extinguisher", "Point at the extinguisher tag,\nthen press AI or the right key.", "Read the last service date\nfrom the tag."},
+    {"hyg-06", "Hygiene", "Waste bins", "Point at the waste bins,\nthen press AI or the right key.", "Say if the lids close and\nif anything is overflowing."},
+    {"hyg-05", "Hygiene", "Pests", "Point at corners or pest traps,\nthen press AI or the right key.", "Say if you see any pest signs\nand the last service date."},
 };
 const uint16_t g_checklist_count = sizeof(g_checklist_items) / sizeof(g_checklist_items[0]);

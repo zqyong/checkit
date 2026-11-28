@@ -9,6 +9,10 @@ dependencies:
   mosaico_module_camera:
     version: "*"
     override_path: "../third_party/esp-mosaico-bsp/components/mosaico_module_camera"
+  # Interaction module (right slot): two key-switch sockets used as buttons.
+  mosaico_module_interact:
+    version: "*"
+    override_path: "../third_party/esp-mosaico-bsp/components/mosaico_module_interact"
   esp_iris:
     version: "*"
     override_path: "../../../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris"

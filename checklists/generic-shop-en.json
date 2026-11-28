@@ -4,7 +4,7 @@
   "version": "1.1.0",
   "title": "Shop hygiene and safety",
   "language": "en-US",
-  "intro_say": "Hi, I'm your inspection guide. We'll do four quick checks: the handwash station, the fire extinguisher, the waste bins and pests. For each one, point the camera, press the side button and describe what you see, then press it again when you're done.",
+  "intro_say": "Hi, I'm your inspection guide. We'll do four quick checks: the handwash station, the fire extinguisher, the waste bins and pests. For each one, point the camera, press the AI button or the right key and describe what you see, then press it again when you're done. Hold the left key to redo a check.",
   "sections": [
     {
       "id": "hyg",
@@ -33,7 +33,7 @@
       "photo": "recommended",
       "max_seconds": 60,
       "agent_tip": "Food shops should have a sink near the preparation area.",
-      "screen": "Point at the handwash sink,\nthen press the AI button.",
+      "screen": "Point at the handwash sink,\nthen press AI or the right key.",
       "screen_say": "Say if there is soap, towels\nand running hot water."
     },
     {
@@ -54,7 +54,7 @@
       "photo": "required",
       "max_seconds": 60,
       "agent_tip": "Extinguishers are usually near exits or the kitchen.",
-      "screen": "Point at the extinguisher tag,\nthen press the AI button.",
+      "screen": "Point at the extinguisher tag,\nthen press AI or the right key.",
       "screen_say": "Read the last service date\nfrom the tag."
     },
     {
@@ -74,7 +74,7 @@
       "photo": "optional",
       "max_seconds": 60,
       "agent_tip": "",
-      "screen": "Point at the waste bins,\nthen press the AI button.",
+      "screen": "Point at the waste bins,\nthen press AI or the right key.",
       "screen_say": "Say if the lids close and\nif anything is overflowing."
     },
     {
@@ -95,7 +95,7 @@
       "photo": "required",
       "max_seconds": 90,
       "agent_tip": "Press the button immediately if you see any sign of pests.",
-      "screen": "Point at corners or pest traps,\nthen press the AI button.",
+      "screen": "Point at corners or pest traps,\nthen press AI or the right key.",
       "screen_say": "Say if you see any pest signs\nand the last service date."
     }
   ]

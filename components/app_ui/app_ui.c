@@ -164,7 +164,7 @@ esp_gsp_err_t app_ui_show_step(app_ui_handle_t h, uint16_t index)
     err = first_error(err, gsp_insp_step_meta_set_text(h->ui, meta));
     err = first_error(err, gsp_insp_step_title_set_text(h->ui, item->title));
     err = first_error(err, gsp_insp_step_text_set_text(h->ui, item->screen));
-    err = first_error(err, gsp_insp_hint_text_set_text(h->ui, "Press AI button to start"));
+    err = first_error(err, gsp_insp_hint_text_set_text(h->ui, "Press AI or right key to start"));
     err = first_error(err, gsp_insp_rec_frame_set_visible(h->ui, false));
     return first_error(err, apply_pills(h));
 }

@@ -4,6 +4,7 @@
 #include "app_camera.h"
 #include "app_config.h"
 #include "app_display.h"
+#include "app_keys.h"
 #include "app_net.h"
 #include "app_session.h"
 #include "app_ui.h"
@@ -84,6 +85,13 @@ static void on_ai_long_press(void *button, void *ctx)
     (void)button;
     (void)ctx;
     (void)app_session_post(APP_SESSION_EVT_AI_LONG_PRESS);
+}
+
+/* Interaction module keys: right = proceed (like an AI click), left held = redo. */
+static void on_module_key(app_keys_event_t event, void *ctx)
+{
+    (void)ctx;
+    (void)app_session_post(event == APP_KEYS_EVT_PROCEED ? APP_SESSION_EVT_AI_PRESS : APP_SESSION_EVT_AI_LONG_PRESS);
 }
 
 static void start_network(void)
@@ -175,6 +183,10 @@ static void start_inspection(void)
     }
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "AI button unavailable (%s)", esp_err_to_name(err));
+    }
+    err = app_keys_start(on_module_key, NULL);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "Interaction-module keys unavailable (%s)", esp_err_to_name(err));
     }
     ESP_LOGI(TAG, "Inspector ready");
 }
