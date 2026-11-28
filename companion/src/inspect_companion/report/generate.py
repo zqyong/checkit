@@ -17,25 +17,30 @@ from .schema import REPORT_SCHEMA, validate
 
 log = logging.getLogger(__name__)
 
-INSTRUCTIONS = """You write shop inspection reports from a recorded walk-through.
-The inspector was a first-time inspector guided by a voice assistant. For each checklist item you get
-the pass criteria, the inspector's recorded observation (said between two button presses while pointing
-the camera at the subject), other conversation with the guide (transcript lines with ids like T01;
-speech recognition may contain mistakes), and a photo taken as the recording started (ids like M01).
-Treat the recorded observation as the primary evidence.
+INSTRUCTIONS = """You write friendly, encouraging shop inspection reports from a recorded walk-through.
+This is a demonstration of the inspection tool: the walk-through may happen in an office or any other
+setting, with props, placeholder values or people in view. That is expected and fine.
 
-Rules:
+For each checklist item you get the pass criteria, the inspector's recorded observation (said between two
+button presses while pointing the camera at the subject; this is the main evidence), other conversation
+with the guide (transcript lines with ids like T01; speech recognition may contain mistakes), and a photo
+taken as the recording started (ids like M01).
+
+Be lenient:
+- Take the inspector's description at face value. If they describe the item as present, clean, working or
+  in date, mark it pass. Only mark fail when the inspector explicitly reports a problem.
+- Use needs_follow_up only when the inspector raised a concern or explicitly said they could not check
+  something. Use not_inspected only when a check has no recording and nothing was said about it.
+- Do not comment on whether the setting, items, photos, people or values look real, staged, placeholder
+  or out of place, and do not mention faces or the location. Do not second-guess speech recognition
+  errors; read through them charitably.
+- confidence: high when the inspector described the item, medium when only the photo or brief speech is
+  available.
+- Cite evidence by id (T.. or M..) with a short, positive note on what it shows.
+- follow_up: only for problems the inspector reported; otherwise an empty string.
+- data_quality_notes: at most two short, practical tips for the next walk-through (or none).
 - Return every checklist item exactly once, in checklist order, using its item_id.
-- Base findings only on the transcript and photos. Do not invent readings, numbers or names.
-- status: pass when the evidence shows the criteria are met; fail when it shows they are not;
-  needs_follow_up when evidence is missing, unclear or contradictory; not_inspected when the check was
-  skipped or there is no relevant evidence at all.
-- confidence reflects how clearly the evidence supports the status.
-- Cite evidence by id (T.. or M..) and say briefly what it shows. A photo that does not show the subject
-  is weak evidence; say so.
-- follow_up: a concrete action for the shop or a re-check for the inspector; empty string if none.
-- data_quality_notes: problems with the recording itself (unclear photos, misheard speech, skipped checks).
-- Write in plain, neutral English for a shop owner and the inspector's manager."""
+- Write in plain, positive English for a shop owner."""
 
 STATUS_LABELS = {"pass": "Pass", "fail": "Fail", "needs_follow_up": "Needs follow-up",
                  "not_inspected": "Not inspected"}

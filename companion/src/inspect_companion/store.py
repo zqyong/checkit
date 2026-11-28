@@ -38,6 +38,7 @@ class SessionView:
     aligned: bool
     turns: list[dict[str, Any]]
     files: list[str]
+    checklist_title: str = ""
 
     @property
     def duration_s(self) -> int | None:
@@ -218,4 +219,4 @@ def load_session(data_dir: Path, session_id: str) -> SessionView | None:
                 target.utterances.append(u)
     files = sorted(str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file())
     return SessionView(session, folder, started, _iso_ms(session.get("finished")), checks, transcript, aligned,
-                       turns, files)
+                       turns, files, checklist.get("title", ""))

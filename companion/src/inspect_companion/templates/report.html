@@ -41,7 +41,7 @@ footer { margin-top:28px; font-size:12px; color:var(--muted); }
 <div class="top">
   <div>
     <h1>Shop inspection report</h1>
-    <div class="muted">Licences · Hygiene · Signboards</div>
+    <div class="muted">{{ v.checklist_title }}</div>
     <table class="meta">
       <tr><td class="muted">Date</td><td>{{ (s.created or "")[:16].replace("T", " ") }} UTC</td></tr>
       <tr><td class="muted">Session</td><td>{{ s.session_id }}</td></tr>
@@ -82,7 +82,7 @@ footer { margin-top:28px; font-size:12px; color:var(--muted); }
 {% endif %}
 
 <footer>Generated {{ meta.generated[:16].replace("T", " ") }} UTC by {{ meta.model }}{% if meta.effort %} (effort {{ meta.effort }}){% endif %} from the recorded transcript and photos.
-AI-generated findings: review before acting on them.
+AI-generated findings for demonstration; review before acting on them.
 {% if meta.validation_problems %}<br>Validation warnings: {{ meta.validation_problems|join("; ") }}{% endif %}</footer>
 </main>
 </body>
