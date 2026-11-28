@@ -1,0 +1,67 @@
+#!/bin/sh
+# Lightsail launch script for the inspection companion. No secrets here.
+# Lightsail prepends its own setup and runs the result with /bin/sh (dash),
+# so this script must stay POSIX sh (no bash-only options such as pipefail).
+set -eu
+export DEBIAN_FRONTEND=noninteractive
+
+# SSH access for the deployer (public key only).
+install -d -m 700 -o ubuntu -g ubuntu /home/ubuntu/.ssh
+grep -qxF '${ssh_public_key}' /home/ubuntu/.ssh/authorized_keys 2>/dev/null \
+  || echo '${ssh_public_key}' >> /home/ubuntu/.ssh/authorized_keys
+chown ubuntu:ubuntu /home/ubuntu/.ssh/authorized_keys
+chmod 600 /home/ubuntu/.ssh/authorized_keys
+
+apt-get update
+apt-get install -y curl gpg debian-keyring debian-archive-keyring apt-transport-https rsync \
+  unattended-upgrades
+
+# Caddy (official repository) for HTTPS with automatic Let's Encrypt certificates.
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' \
+  | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' \
+  > /etc/apt/sources.list.d/caddy-stable.list
+apt-get update
+apt-get install -y caddy
+
+# uv (Python package/runtime manager), installed system-wide.
+curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
+
+# Service account and directories: code in /opt, data in /var/lib (private).
+id -u inspect >/dev/null 2>&1 || useradd --system --home-dir /var/lib/inspect-companion --shell /usr/sbin/nologin inspect
+install -d -m 755 -o inspect -g inspect /opt/inspect-companion
+install -d -m 700 -o inspect -g inspect /var/lib/inspect-companion
+install -d -m 750 -o root -g inspect /etc/inspect-companion
+install -d -m 755 -o inspect -g inspect /var/cache/inspect-companion
+
+cat > /etc/systemd/system/inspect-companion.service <<'UNIT'
+[Unit]
+Description=Inspection companion (board API, Agora agent control, reports)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/inspect-companion/.env
+
+[Service]
+User=inspect
+Group=inspect
+WorkingDirectory=/opt/inspect-companion/companion
+EnvironmentFile=/etc/inspect-companion/.env
+Environment=UV_CACHE_DIR=/var/cache/inspect-companion/uv
+Environment=UV_PYTHON_INSTALL_DIR=/var/cache/inspect-companion/python
+ExecStart=/usr/local/bin/uv run --frozen --no-dev inspect-companion serve --host 127.0.0.1 --port 8787
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/inspect-companion /var/cache/inspect-companion /opt/inspect-companion
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable inspect-companion.service
+
+# Security updates.
+dpkg-reconfigure -f noninteractive unattended-upgrades
