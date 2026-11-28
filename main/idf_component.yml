@@ -1,0 +1,35 @@
+dependencies:
+  idf: ">=6.2"
+  # Project-local BSP pin (third_party submodule @ee49819): esp_codec_dev 2.x is
+  # required by the WebRTC audio stack. The workspace submodule stays untouched.
+  esp-mosaico-bsp:
+    version: "*"
+    override_path: "../third_party/esp-mosaico-bsp/components/esp-mosaico-bsp"
+  # OV3640 camera module (left slot), same pinned BSP checkout.
+  mosaico_module_camera:
+    version: "*"
+    override_path: "../third_party/esp-mosaico-bsp/components/mosaico_module_camera"
+  esp_iris:
+    version: "*"
+    override_path: "../../../submodule/esp-mosaico-utils/ESP-Iris/components/esp_iris"
+  espressif/esp-gsp: "==1.5.1"
+  # The BSP display adapter uses headers deprecated by LVGL 9.6.
+  lvgl/lvgl: "==9.5.0"
+  # Agora duplex WHIP voice: Espressif esp-webrtc-solution (third_party submodule @dc3ab928).
+  esp_webrtc:
+    version: "*"
+    path: "../third_party/esp-webrtc-solution/components/esp_webrtc"
+  webrtc_utils:
+    version: "*"
+    path: "../third_party/esp-webrtc-solution/components/webrtc_utils"
+  espressif/esp_peer:
+    version: "*"
+    override_path: "../third_party/esp-webrtc-solution/components/esp_peer"
+  tempotian/av_render:
+    version: "*"
+    override_path: "../third_party/esp-webrtc-solution/components/av_render"
+  tempotian/media_lib_utils:
+    version: "*"
+    override_path: "../third_party/esp-webrtc-solution/components/media_lib_utils"
+  espressif/esp_capture: "~1.1"
+  espressif/esp_codec_dev: "~2.0.0-beta5"
