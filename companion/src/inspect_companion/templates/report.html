@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop inspection report</title>
+<style>
+:root { --ink:#101010; --muted:#6B6B66; --line:#E2E2DC; --accent:#FF4C01; --bg:#fff;
+        --pass:#1F9D55; --fail:#D93025; --follow:#C77700; --skip:#6B6B66; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width:900px; margin:0 auto; padding:32px 20px 48px; }
+h1 { font-size:26px; margin:0; } h2 { font-size:18px; margin:28px 0 10px; border-bottom:2px solid var(--ink); padding-bottom:4px; }
+.muted { color:var(--muted); }
+.top { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+.badge { display:inline-block; padding:2px 12px; border-radius:999px; font-weight:700; font-size:13px; color:#fff; }
+.b-pass, .b-satisfactory { background:var(--pass); } .b-fail, .b-unsatisfactory { background:var(--fail); }
+.b-needs_follow_up { background:var(--follow); } .b-not_inspected { background:var(--skip); }
+.overall { font-size:16px; padding:6px 16px; }
+.counts { display:flex; gap:10px; flex-wrap:wrap; margin:14px 0; }
+.counts div { border:1px solid var(--line); border-radius:10px; padding:8px 14px; min-width:110px; }
+.counts b { font-size:20px; display:block; }
+table.meta { border-collapse:collapse; margin-top:8px; font-size:13px; } table.meta td { padding:2px 14px 2px 0; }
+.item { border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:12px 0; break-inside:avoid;
+        display:grid; grid-template-columns:1fr 170px; gap:16px; }
+.item h3 { margin:0 0 4px; font-size:16px; } .item .crit { font-size:12px; color:var(--muted); margin:6px 0; }
+.item img { width:170px; border-radius:8px; display:block; }
+.ev { font-size:13px; margin:6px 0 0; padding-left:0; list-style:none; }
+.ev li { margin:3px 0; } .ev code { background:#F1F1EC; border-radius:4px; padding:0 5px; font-size:12px; }
+.quote { color:var(--muted); font-style:italic; }
+.follow { margin-top:8px; padding:6px 10px; border-left:3px solid var(--follow); background:#FFF7EC; font-size:13px; }
+.notes li { margin:3px 0; }
+footer { margin-top:28px; font-size:12px; color:var(--muted); }
+.print { float:right; } @media print { .print { display:none; } main { padding:0; } }
+@media (max-width:640px) { .item { grid-template-columns:1fr; } .item img { width:100%; } }
+</style>
+</head>
+<body>
+<main>
+<button class="print" onclick="window.print()">Print / Save as PDF</button>
+<div class="top">
+  <div>
+    <h1>Shop inspection report</h1>
+    <div class="muted">Licences · Hygiene · Signboards</div>
+    <table class="meta">
+      <tr><td class="muted">Date</td><td>{{ (s.created or "")[:16].replace("T", " ") }} UTC</td></tr>
+      <tr><td class="muted">Session</td><td>{{ s.session_id }}</td></tr>
+      <tr><td class="muted">Device</td><td>{{ s.device_name }}</td></tr>
+      <tr><td class="muted">Duration</td><td>{% if v.duration_s is not none %}{{ v.duration_s // 60 }}m {{ "%02d"|format(v.duration_s % 60) }}s{% else %}–{% endif %}</td></tr>
+    </table>
+  </div>
+  <div><span class="badge overall b-{{ report.overall_status }}">{{ overall_labels[report.overall_status] }}</span></div>
+</div>
+
+<div class="counts">
+{% for key, label in status_labels.items() %}<div><b>{{ counts[key] }}</b><span class="muted">{{ label }}</span></div>{% endfor %}
+</div>
+
+<h2>Summary</h2>
+<p>{{ report.summary }}</p>
+
+<h2>Findings</h2>
+{% for r in rows %}{% set f = r.finding %}{% set c = r.check %}
+<div class="item">
+  <div>
+    <h3>{{ c.index + 1 }}. {{ c.item.title }} <span class="badge b-{{ f.status or 'not_inspected' }}">{{ status_labels.get(f.status, "Missing") }}</span>
+      <span class="muted" style="font-size:12px;font-weight:400">confidence {{ f.confidence or "–" }}</span></h3>
+    {% if c.item.pass %}<div class="crit">Criteria: {{ c.item.pass|join("; ") }}</div>{% endif %}
+    <div>{{ f.finding or "No finding returned." }}</div>
+    {% if r.evidence %}<ul class="ev">
+    {% for e in r.evidence %}<li><code>{{ e.ref }}</code> {{ e.note }}{% if e.kind == "transcript" %} <span class="quote">“{{ e.text }}”</span>{% endif %}</li>{% endfor %}
+    </ul>{% endif %}
+    {% if f.follow_up %}<div class="follow"><b>Follow-up:</b> {{ f.follow_up }}</div>{% endif %}
+  </div>
+  <div>{% if c.photo %}<a href="../photos/{{ c.photo }}"><img src="../photos/{{ c.photo }}" alt="Photo for {{ c.item.title }}"></a>{% else %}<span class="muted">No photo</span>{% endif %}</div>
+</div>
+{% endfor %}
+
+{% if report.data_quality_notes %}
+<h2>Recording quality</h2>
+<ul class="notes">{% for n in report.data_quality_notes %}<li>{{ n }}</li>{% endfor %}</ul>
+{% endif %}
+
+<footer>Generated {{ meta.generated[:16].replace("T", " ") }} UTC by {{ meta.model }}{% if meta.effort %} (effort {{ meta.effort }}){% endif %} from the recorded transcript and photos.
+AI-generated findings: review before acting on them.
+{% if meta.validation_problems %}<br>Validation warnings: {{ meta.validation_problems|join("; ") }}{% endif %}</footer>
+</main>
+</body>
+</html>

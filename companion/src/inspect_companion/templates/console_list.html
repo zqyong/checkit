@@ -1,0 +1,21 @@
+{% extends "_base.html" %}
+{% block body %}
+<h1>Inspections</h1>
+<p class="muted">{{ sessions|length }} recorded session{{ "" if sessions|length == 1 else "s" }}, newest first.</p>
+{% if sessions %}
+<div class="card"><table>
+<thead><tr><th>Started</th><th>Device</th><th>Duration</th><th>Checks</th><th>Photos</th><th>State</th></tr></thead>
+<tbody>
+{% for s in sessions %}
+<tr>
+<td><a href="/console/sessions/{{ s.session_id }}">{{ s.created|date }}</a></td>
+<td>{{ s.device_name }}</td>
+<td>{{ s.duration_s|duration }}</td>
+<td>{{ s.checks_done or 0 }}</td>
+<td>{{ s.photo_count }}</td>
+<td><span class="pill {{ 'ok' if s.state == 'finished' else '' }}">{{ s.state }}</span></td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<div class="card" style="padding:24px">No inspections yet. Start one on the device.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "_base.html" %}
+{% block title %}Inspection {{ s.session_id }}{% endblock %}
+{% block body %}
+<p><a href="/console">← All inspections</a></p>
+<h1>Inspection {{ s.created|date }}</h1>
+<p class="muted">Session {{ s.session_id }} · device {{ s.device_name }} · firmware {{ s.firmware or "–" }}
+ · finished: {{ s.finish_reason or s.state }}</p>
+<div class="stats">
+  <div class="card stat"><b>{{ v.duration_s|duration }}</b><span>duration</span></div>
+  <div class="card stat"><b>{{ s.checks_done or 0 }} / {{ v.checks|length }}</b><span>checks done</span></div>
+  <div class="card stat"><b>{{ v.checks|selectattr("photo")|list|length }}</b><span>photos</span></div>
+  <div class="card stat"><b>{{ v.transcript|selectattr("role", "equalto", "user")|list|length }}</b><span>things the inspector said</span></div>
+</div>
+
+<h2 id="report">Report</h2>
+<div class="card" style="padding:14px 16px; display:flex; gap:14px; align-items:center; flex-wrap:wrap">
+  {% set st = report_status.state %}
+  {% if st == "running" %}<meta http-equiv="refresh" content="5">
+    <span>Generating the report… this page refreshes automatically.</span>
+  {% else %}
+    {% if report_ready %}<a href="/console/sessions/{{ s.session_id }}/files/report/report.html" target="_blank"><b>Open report</b></a>
+      <span class="muted">{{ "(with warnings)" if report_status.detail == "with warnings" else "" }}</span>{% endif %}
+    {% if st == "failed" %}<span style="color:#D93025">Last attempt failed: {{ report_status.detail }}</span>{% endif %}
+    {% if report_configured %}
+    <form method="post" action="/console/sessions/{{ s.session_id }}/report" style="margin:0">
+      <button type="submit">{{ "Regenerate report" if report_ready else "Generate report" }}</button></form>
+    {% else %}<span class="muted">Add ANTHROPIC_API_KEY to companion/.env and restart the companion to generate reports.</span>{% endif %}
+  {% endif %}
+</div>
+
+<h2>Checks</h2>
+{% if not v.aligned %}<p class="muted">Speech could not be matched to individual checks for this session; see the full transcript below.</p>{% endif %}
+{% for c in v.checks %}
+<div class="card check">
+  {% if c.photo %}<a href="/console/sessions/{{ s.session_id }}/files/photos/{{ c.photo }}" target="_blank">
+    <img src="/console/sessions/{{ s.session_id }}/files/photos/{{ c.photo }}" alt="Photo for {{ c.item.title }}" loading="lazy"></a>
+  {% else %}<div class="nophoto">No photo</div>{% endif %}
+  <div>
+    <h3>{{ c.index + 1 }}. {{ c.item.title }}</h3>
+    <div class="meta">{{ c.item.id }} ·
+      {% if c.done_ms %}finished at {{ c.done_ms|offset(v.started_ms) }} ({{ c.done_ms|clock }}){% if c.recording_ms %} · recorded {{ c.recording_ms // 1000 }} s{% endif %}{% else %}no finished recording{% endif %}{% if c.redos %} · redone {{ c.redos }}×{% endif %}</div>
+    {% for u in c.utterances %}
+      <div class="line {{ u.role }} {{ u.phase }}"><span class="who">{{ "Inspector" if u.role == "user" else "Guide" }}{% if u.phase == "observation" %} · recorded{% elif u.phase == "redone" %} · redone{% endif %}</span>{{ u.text }}</div>
+    {% else %}{% if v.aligned %}<div class="muted" style="font-size:14px">Nothing said during this check.</div>{% endif %}{% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+<h2>Full transcript</h2>
+<div class="card" style="padding:12px 16px">
+{% for u in v.transcript %}
+  <div class="line {{ u.role }}"><span class="who">{{ "Inspector" if u.role == "user" else "Guide" }}{% if u.t_ms %} · {{ u.t_ms|offset(v.started_ms) }}{% endif %}</span>{{ u.text }}</div>
+{% else %}<span class="muted">No transcript was captured.</span>{% endfor %}
+</div>
+
+<h2>Files</h2>
+<div class="card files" style="padding:12px 16px">
+{% for f in v.files %}<a href="/console/sessions/{{ s.session_id }}/files/{{ f }}" target="_blank">{{ f }}</a>{% endfor %}
+</div>
+{% endblock %}

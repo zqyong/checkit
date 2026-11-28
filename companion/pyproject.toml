@@ -1,0 +1,32 @@
+[project]
+name = "inspect-companion"
+version = "0.1.0"
+description = "Companion for the ESP-Mosaico shop inspector: starts the Agora voice agent, ingests recordings, builds reports."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "httpx>=0.28",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "jinja2>=3.1",
+    "anthropic>=1.0",
+    "pillow>=10.4",
+]
+
+[project.scripts]
+inspect-companion = "inspect_companion.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.3", "pytest-asyncio>=0.24"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/inspect_companion"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
